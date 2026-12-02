@@ -1,0 +1,9 @@
+{
+  "additionalFiles": "..\\..,..\\..,..\\..,..\\..,..\\..,..\\..,..\\..,..\\..",
+  "compiler.optimization_flags": "-Os",
+  "customBuildProperties": "",
+  "fqbn": "esp32:esp32:esp32c6:CDCOnBoot=cdc,FlashMode=dio,FlashSize=4M,PartitionScheme=default",
+  "hardwareFolders": "C:\\Users\\Ladislav\\AppData\\Local\\Arduino15\\packages",
+  "otherLibrariesFolders": "C:\\Users\\Ladislav\\Documents\\Arduino\\libraries",
+  "sketchLocation": "C:\\Users\\Ladislav\\Desktop\\TeatroSvjotlo\\Action-Hellofairy-two-wire-led-curtain\\firmware\\esp32c6\\led_gordijn_artnet_c6_eth"
+}

@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" width="1200" height="840" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <style>
+      .bg { fill: #0f141c; }
+      .panel { fill: #171e29; stroke: #2f3b52; stroke-width: 2; rx: 12; }
+      .subpanel { fill: #101620; stroke: #334155; stroke-width: 1.5; rx: 8; }
+      .warnbox { fill: #2b1414; stroke: #ef4444; stroke-width: 2; rx: 8; }
+      .notebox { fill: #132235; stroke: #38bdf8; stroke-width: 1.5; rx: 8; }
+      .title { fill: #f1f5f9; font-size: 22px; font-weight: 700; }
+      .subtitle { fill: #94a3b8; font-size: 13px; }
+      .hdr { fill: #38bdf8; font-size: 15px; font-weight: 700; }
+      .lbl { fill: #e2e8f0; font-size: 12px; font-weight: 600; }
+      .pin { fill: #cbd5e1; font-size: 11px; font-family: Consolas, monospace; }
+      .pinUsed { fill: #38bdf8; font-size: 11px; font-weight: 700; font-family: Consolas, monospace; }
+      .pinGnd { fill: #94a3b8; font-size: 11px; font-weight: 700; font-family: Consolas, monospace; }
+      .pinPwr { fill: #f87171; font-size: 11px; font-weight: 700; font-family: Consolas, monospace; }
+      .pinEth { fill: #fbbf24; font-size: 11px; font-weight: 700; font-family: Consolas, monospace; }
+      .wireSig { stroke: #38bdf8; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .wireDrain { stroke: #a855f7; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .wire5V { stroke: #ef4444; stroke-width: 3.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .wireGnd { stroke: #64748b; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .wireEth { stroke: #fbbf24; stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .comp { fill: #1e293b; stroke: #94a3b8; stroke-width: 2; }
+      .dotGnd { fill: #64748b; }
+      .dotSig { fill: #38bdf8; }
+      .dot5V { fill: #ef4444; }
+      .warnTxt { fill: #fecaca; font-size: 12px; }
+      .warnHdr { fill: #f87171; font-size: 13px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1200" height="840"/>
+
+  <!-- Header -->
+  <text x="32" y="40" class="title">Prokyber ESP32-C6-BUG + ESP32-BUG-ETH — Art-Net 4 Noda pro LED závěs Hello Fairy (20×20)</text>
+  <text x="32" y="62" class="subtitle">Drátový Ethernet W5500 (PoE 802.3af) • Výstup RMT 40 MHz na GPIO18 • Nízko-stranový N-MOSFET spínač pro dvoudrátový závěs (L+ / L1−)</text>
+
+  <!-- Left Block: Stacked ESP32-C6-BUG + ESP32-BUG-ETH -->
+  <rect x="32" y="88" width="460" height="530" class="panel"/>
+  <text x="52" y="116" class="hdr">Prokyber ESP32-C6-BUG + Shield ESP32-BUG-ETH</text>
+  <text x="52" y="135" class="subtitle">Stohované přes lišty H1↔U3 (12 pinů) a H2↔U2 (12 pinů)</text>
+
+  <!-- Internal shield peripherals summary -->
+  <rect x="52" y="150" width="420" height="106" class="subpanel"/>
+  <text x="66" y="172" class="lbl" fill="#fbbf24">Interní sběrnice ESP32-BUG-ETH (W5500 + PoE + Qwiic):</text>
+  <text x="66" y="192" class="pinEth">• W5500 SPI: SCLK=GPIO6, MOSI=GPIO7, MISO=GPIO2, CS=GPIO5, INT=GPIO4</text>
+  <text x="66" y="210" class="pin">• PoE modul DP1435-5V: RJ45 → izolovaných +5V (max 1 A) do +5Vin</text>
+  <text x="66" y="228" class="pin">• CN1 STEMMA-QT/Qwiic: SDA=GPIO21, SCL=GPIO20 (10k pull-up na +3.3V_per)</text>
+  <text x="66" y="246" class="pin">• LED1 status (GPIO8, aktivní LOW) • BOOT tlačítko (GPIO9) • USB-C (GPIO12/13)</text>
+
+  <!-- H2 / U2 Header (Left side of stack) -->
+  <rect x="52" y="272" width="198" height="328" class="subpanel"/>
+  <text x="64" y="294" class="hdr">Lišta H2 (C6) / U2 (ETH)</text>
+  <text x="64" y="316" class="pin">H2-1  / U2-12 : D− (GPIO12)</text>
+  <text x="64" y="338" class="pin">H2-2  / U2-11 : D+ (GPIO13)</text>
+  <text x="64" y="360" class="pin">H2-3  / U2-10 : GPIO14 (volný)</text>
+  <text x="64" y="382" class="pin">H2-4  / U2-9  : GPIO15 (strap 10k)</text>
+  <text x="64" y="404" class="pin">H2-5  / U2-8  : TX0 (GPIO16)</text>
+  <text x="64" y="426" class="pin">H2-6  / U2-7  : RX0 (GPIO17)</text>
+  <rect x="60" y="434" width="184" height="22" rx="4" fill="#0c2d48" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="66" y="449" class="pinUsed">H2-7  / U2-6  : GPIO18 (RMT OUT)</text>
+  <text x="64" y="472" class="pin">H2-8  / U2-5  : GPIO19 (volný)</text>
+  <text x="64" y="494" class="pin">H2-9  / U2-4  : GPIO20 (I2C SCL)</text>
+  <text x="64" y="516" class="pin">H2-10 / U2-3  : GPIO21 (I2C SDA)</text>
+  <text x="64" y="538" class="pin">H2-11 / U2-2  : GPIO22 (volný)</text>
+  <text x="64" y="560" class="pin">H2-12 / U2-1  : GPIO23 (volný)</text>
+  <text x="64" y="586" class="subtitle">Pinování H2 a U2 je zrcadlové</text>
+
+  <!-- H1 / U3 Header (Right side of stack) -->
+  <rect x="266" y="272" width="206" height="328" class="subpanel"/>
+  <text x="278" y="294" class="hdr">Lišta H1 (C6) / U3 (ETH)</text>
+  <text x="278" y="316" class="pin">H1-1  / U3-12 : +3.3V</text>
+  <rect x="274" y="324" width="190" height="20" rx="4" fill="#1e293b" stroke="#64748b"/>
+  <text x="278" y="338" class="pinGnd">H1-2  / U3-11 : GND (společná)</text>
+  <text x="278" y="360" class="pin">H1-3  / U3-10 : Vbatt</text>
+  <text x="278" y="382" class="pin">H1-4  / U3-9  : GNDBatt</text>
+  <text x="278" y="404" class="pinEth">H1-5  / U3-8  : GPIO2  (W5500 MISO)</text>
+  <text x="278" y="426" class="pin">H1-6  / U3-7  : GPIO3  (ADC batt!)</text>
+  <text x="278" y="448" class="pinEth">H1-7  / U3-6  : GPIO4  (W5500 INT)</text>
+  <text x="278" y="470" class="pinEth">H1-8  / U3-5  : GPIO5  (W5500 CS)</text>
+  <text x="278" y="492" class="pinEth">H1-9  / U3-4  : GPIO6  (W5500 SCK)</text>
+  <text x="278" y="514" class="pinEth">H1-10 / U3-3  : GPIO7  (W5500 MOSI)</text>
+  <text x="278" y="536" class="pinPwr">H1-11 / U3-2  : +5Vin (jen pro desku)</text>
+  <text x="278" y="558" class="pin">H1-12 / U3-1  : GPIO9  (BOOT btn)</text>
+  <text x="278" y="586" class="subtitle">PoE napájí desku přes +5Vin</text>
+
+  <!-- Ethernet RJ45 Input -->
+  <rect x="32" y="642" width="215" height="92" class="subpanel"/>
+  <text x="48" y="666" class="lbl" fill="#fbbf24">RJ45 Ethernet + PoE</text>
+  <text x="48" y="686" class="pin">UDP port 6454 (Art-Net 4)</text>
+  <text x="48" y="704" class="pin">HTTP port 80 (Web UI)</text>
+  <text x="48" y="722" class="pin">DHCP / fallback 2.0.0.100</text>
+  <path d="M 140 642 L 140 618" class="wireEth"/>
+
+  <!-- Power Warning Box -->
+  <rect x="262" y="642" width="440" height="166" class="warnbox"/>
+  <text x="280" y="668" class="warnHdr">POZOR — NAPÁJENÍ ZÁVĚSU A POŽADAVKY NA ZDROJ</text>
+  <text x="280" y="692" class="warnTxt">1. PoE modul DP1435-5V na shieldu má limit 5 V / 1 A — NESTAČÍ pro 400 LED!</text>
+  <text x="280" y="712" class="warnTxt">2. Při napájení desky z PoE nebo USB-C použijte pro závěs SAMOSTATNÝ</text>
+  <text x="280" y="730" class="warnTxt">   stabilní 5 V / 3–5 A zdroj a propojte POUZE GND (nikdy +5V s +5Vin!).</text>
+  <text x="280" y="750" class="warnTxt">3. Pokles pod ~4,9 V způsobí špatné barvy a blikání. Zkrat na MOSFETu</text>
+  <text x="280" y="768" class="warnTxt">   nebo přímé připojení L1− na GPIO zničí ESP32-C6.</text>
+  <text x="280" y="790" class="warnTxt">4. GPIO3 nepoužívejte (je připojen na odporový dělič baterie + 100 nF).</text>
+
+  <!-- Middle: Low-side N-MOSFET Driver -->
+  <rect x="526" y="88" width="320" height="440" class="panel"/>
+  <text x="546" y="116" class="hdr">Nízko-stranový N-MOSFET budič</text>
+  <text x="546" y="135" class="subtitle">Logický N-MOSFET (např. IRLZ44N, IRL540N, AO3400A)</text>
+
+  <!-- Wire GPIO18 -> 220 Ohm -> Gate -->
+  <path d="M 244 445 L 510 445 L 510 295 L 560 295" class="wireSig"/>
+  <circle cx="244" cy="445" r="4" class="dotSig"/>
+  <text x="498" y="436" class="pinUsed">GPIO18</text>
+
+  <!-- 220 Ohm Resistor -->
+  <rect x="560" y="282" width="76" height="26" class="comp"/>
+  <text x="577" y="300" class="lbl">220 Ω</text>
+  <path d="M 636 295 L 705 295" class="wireSig"/>
+  <circle cx="672" cy="295" r="4" class="dotSig"/>
+
+  <!-- 10 kOhm Pull-down to GND -->
+  <path d="M 672 295 L 672 340" class="wireSig"/>
+  <rect x="656" y="340" width="32" height="72" class="comp"/>
+  <text x="661" y="381" class="lbl" font-size="11">10k</text>
+  <path d="M 672 412 L 672 475" class="wireGnd"/>
+  <circle cx="672" cy="475" r="4.5" class="dotGnd"/>
+
+  <!-- MOSFET Symbol Box -->
+  <rect x="705" y="245" width="118" height="106" class="subpanel"/>
+  <text x="720" y="268" class="lbl" fill="#a855f7">N-MOSFET</text>
+  <text x="716" y="299" class="pinUsed">G (Gate)</text>
+  <text x="742" y="258" class="pin" fill="#a855f7">D (Drain)</text>
+  <text x="740" y="342" class="pinGnd">S (Source)</text>
+
+  <!-- MOSFET Source -> Common GND -->
+  <path d="M 764 351 L 764 475" class="wireGnd"/>
+  <circle cx="764" cy="475" r="4.5" class="dotGnd"/>
+
+  <!-- Common GND bus -->
+  <path d="M 464 334 L 502 334 L 502 475 L 920 475" class="wireGnd"/>
+  <circle cx="464" cy="334" r="4.5" class="dotGnd"/>
+  <text x="536" y="496" class="pinGnd">Společná zem (GND): ESP32-C6-BUG + MOSFET Source + PSU 5V (−)</text>
+
+  <!-- MOSFET Drain -> Curtain L1- -->
+  <path d="M 764 245 L 764 205 L 892 205" class="wireDrain"/>
+  <text x="780" y="196" class="pin" fill="#c084fc">Drain → L1− (modulace záporného vodiče)</text>
+
+  <!-- Right Block: LED Curtain & Dedicated 5V PSU -->
+  <rect x="892" y="88" width="276" height="235" class="panel"/>
+  <text x="912" y="116" class="hdr">Hello Fairy LED Závěs</text>
+  <text x="912" y="135" class="subtitle">400 RGB pixelů (20 × 20 matice)</text>
+
+  <rect x="912" y="156" width="236" height="66" class="subpanel"/>
+  <circle cx="912" cy="174" r="5" class="dot5V"/>
+  <text x="926" y="178" class="pinPwr">L+  (+5 V napájení závěsu)</text>
+  <circle cx="912" cy="205" r="5" fill="#a855f7"/>
+  <text x="926" y="209" class="pin" fill="#c084fc">L1− (spínaný návrat / data)</text>
+
+  <text x="912" y="246" class="pin">• Fyzická adresa 0 = vpravo nahoře</text>
+  <text x="912" y="264" class="pin">• Fyzická adresa 399 = vlevo dole</text>
+  <text x="912" y="282" class="pin">• Max. testovaný jas: 31 / kanál</text>
+  <text x="912" y="300" class="pin">• Art-Net: 3 univerza (1200 kanálů)</text>
+
+  <!-- External 5V 3-5A PSU -->
+  <rect x="892" y="365" width="276" height="163" class="panel"/>
+  <text x="912" y="393" class="hdr" fill="#f87171">Samostatný zdroj 5 V DC</text>
+  <text x="912" y="412" class="subtitle">Stabilní zdroj min. 3 A – 5 A pod zátěží</text>
+
+  <rect x="912" y="430" width="236" height="64" class="subpanel"/>
+  <text x="926" y="454" class="pinPwr">+5 V DC  ──▶ pouze na L+ závěsu</text>
+  <text x="926" y="479" class="pinGnd">GND (−)  ──▶ společná GND větev</text>
+
+  <!-- PSU +5V -> Curtain L+ -->
+  <path d="M 892 450 L 866 450 L 866 174 L 912 174" class="wire5V"/>
+  <!-- PSU GND -> Common GND -->
+  <path d="M 912 475 L 920 475" class="wireGnd"/>
+
+  <!-- Mapping & Art-Net Info Box -->
+  <rect x="724" y="642" width="444" height="166" class="notebox"/>
+  <text x="742" y="668" class="hdr">ART-NET 4 PARAMETRY A STAVOVÁ LED</text>
+  <text x="742" y="692" class="pin">• Protokol: Art-Net 4 (UDP 6454), ArtPoll / ArtPollReply, ArtDMX, ArtSync</text>
+  <text x="742" y="712" class="pin">• Adresace: 3 po sobě jdoucí univerza (např. Net 0, SubNet 0, Uni 0..2)</text>
+  <text x="742" y="732" class="pin">• Škálování: DMX 0..255 se bezpečně škáluje na 0..31 (nastavitelné ve Web UI)</text>
+  <text x="742" y="752" class="pin">• LED1 (GPIO8): pomalé blikání = čeká na IP • svítí = ready • rychlé = DMX OK</text>
+  <text x="742" y="772" class="pin">• Webové rozhraní: http://&lt;IP_NODU&gt;/ (výchozí fallback 2.0.0.100/8)</text>
+  <text x="742" y="792" class="pin">• Sériová konzole (115200 Bd): 'p' stav, 'e' síť, 'x' Art-Net, '0..9' testy</text>
+</svg>
