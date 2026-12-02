@@ -22,6 +22,7 @@ The C3 version passed the owner's final color, effect and web-control tests on a
 | MOSFET wiring, polarity and the power-sag failure | [Hardware and power](docs/HARDWARE.md) |
 | Build, flash, Wi-Fi, serial and HTTP control | [Firmware](docs/FIRMWARE.md) |
 | C3 memory limits and unchanged timing | [ESP32-C3 port](docs/ESP32_C3.md) |
+| ESP32-C6-BUG + ETH Art-Net 4 node, KiCad schematic, pinout & MOSFETs | [ESP32-C6 Art-Net Node](docs/ESP32_C6_BUG_ETH_ARTNET.md) |
 | What was actually measured or visually confirmed | [Validation and evidence](docs/VALIDATION.md) |
 | Analyze the supplied captures yourself | [Reproducing the research](docs/REPRODUCING.md) |
 | Unidentified chips and related research | [Open questions and sources](docs/OPEN_QUESTIONS.md) |
@@ -35,16 +36,48 @@ The C3 version passed the owner's final color, effect and web-control tests on a
 4. After startup, connect to the SSID and private passphrase you configured, then open `http://192.168.4.1`. WPA2-PSK is requested explicitly and verified before HTTP starts. No universal password or open-network fallback is shipped.
 5. The pulsing red heart starts automatically. The existing interface is in Dutch. Settings are volatile.
 
+## Prokyber ESP32-C6-BUG + ESP32-BUG-ETH (Art-Net 4 Node)
+
+A wired **Art-Net 4** Ethernet node port for the **Prokyber ESP32-C6-BUG** stacked with the **Prokyber ESP32-BUG-ETH** (`W5500` + `DP1435-5V` PoE) shield. It preserves the measured V13 40 MHz RMT timing (`PLL_F80M / 2`, 96-symbol double-buffered streaming) while replacing Wi-Fi AP control with wired Ethernet (`UDP 6454`, `ArtPoll`/`ArtPollReply`, `ArtDMX`, `ArtSync`, 3 universes / 1200 channels, DHCP with `2.0.0.100/8` fallback, local Czech Web UI, and NVS persistence).
+
+- **Full documentation (Czech):** [ESP32-C6-BUG + ETH Art-Net guide](docs/ESP32_C6_BUG_ETH_ARTNET.md)
+- **KiCad 10 schematic (schematic only, no PCB):** [esp32c6_bug_eth_artnet.kicad_sch](hardware/kicad/esp32c6_bug_eth_artnet.kicad_sch) ([PDF](docs/esp32c6_bug_eth_artnet_schematic.pdf), [SVG](docs/esp32c6_bug_eth_artnet_schematic.svg))
+- **Firmware sketch:** [led_gordijn_artnet_c6_eth.ino](firmware/esp32c6/led_gordijn_artnet_c6_eth/led_gordijn_artnet_c6_eth.ino)
+
+### Pinout & usable pins summary
+
+- **RMT MOSFET Gate output:** `GPIO18` (`H2-7` / `U2-6`) → `220 Ω` → Gate (`10 kΩ` pull-down to `GND`).
+- **W5500 Ethernet SPI (on shield, reserved):** `SCLK = GPIO6`, `MOSI = GPIO7`, `MISO = GPIO2`, `CS = GPIO5`, `INT = GPIO4`, `RST = -1`.
+- **Clean free GPIOs:** `GPIO14` (`H2-3`/`U2-10`), `GPIO18` (`H2-7`/`U2-6`, RMT out), `GPIO19` (`H2-8`/`U2-5`), `GPIO22` (`H2-11`/`U2-2`), `GPIO23` (`H2-12`/`U2-1`).
+- **Usable with constraints:** `GPIO16/TX0`, `GPIO17/RX0`, `GPIO15` (strapping + `10 kΩ` pull-up), `GPIO20/SCL` & `GPIO21/SDA` (Qwiic I2C + `10 kΩ` pull-ups to `+3.3V_per`), `GPIO9` (`BOOT` + `10 kΩ` pull-up).
+- **Avoid / reserved:** `GPIO2/4/5/6/7` (W5500), `GPIO3` (battery ADC divider `1M/1M` + `100 nF` cap `C18`), `GPIO8` (on-board active-LOW status `LED1` + strapping), `GPIO12/13` (USB-C `D−/D+`).
+
+### Usable logic-level N-MOSFETs (3.3 V gate drive) & power safety
+
+- **THT (TO-220, 1=G 2=D 3=S):** `IRLZ44N` (in schematic), `IRLZ34N`, `IRL540N`, `IRL3705N`, `FQP30N06L`, `STP36NF06L`.
+- **SMD:** `AO3400A` (SOT-23, fast edges), `IRLML2502` (SOT-23), `SI2302DS` (SOT-23), `AOD4184A` (DPAK).
+- **Do NOT use:** `IRFZ44N`, `IRF540N`, `IRF520` (require 8–10 V gate drive) or `2N7000`, `BS170` (too low current / high `Rds(on)`).
+- **Power warning:** The shield's PoE module (`DP1435-5V`) is rated **5 V / 1 A max** and cannot power the 400-LED curtain. Power the curtain from a dedicated stable **5 V / 3–5 A** PSU (with `470 µF + 100 nF` decoupling near the curtain terminal) sharing **only `GND`** with the ESP32-C6-BUG + ETH stack.
+
+### Compile & upload (ESP32-C6)
+
+```sh
+arduino-cli compile --fqbn esp32:esp32:esp32c6:CDCOnBoot=cdc,FlashMode=dio,FlashSize=4M,PartitionScheme=default --output-dir build/esp32c6_artnet firmware/esp32c6/led_gordijn_artnet_c6_eth
+arduino-cli upload  --fqbn esp32:esp32:esp32c6:CDCOnBoot=cdc,FlashMode=dio,FlashSize=4M,PartitionScheme=default --port YOUR_PORT --input-dir build/esp32c6_artnet firmware/esp32c6/led_gordijn_artnet_c6_eth
+```
+
 ## Repository layout
 
 ```text
 firmware/esp32/       classic ESP32 V13; Wi-Fi-only publication hardening
 firmware/esp32c3/     validated GPIO5 C3 source
+firmware/esp32c6/     Prokyber ESP32-C6-BUG + ESP32-BUG-ETH Art-Net 4 node
+hardware/kicad/       KiCad 10 schematic for ESP32-C6-BUG + ETH node (no PCB)
 captures/original/   nine original .sr captures, unchanged
 captures/validation/ selected raw validation/failure captures and measurement index
 evidence/            recorded analyses, mapping observations and provenance
 tools/               offline decoding, timing audit and verification
-docs/                current English documentation and dated Dutch lab reports
+docs/                current English documentation, C6 Art-Net Czech guide/PDF/SVG, and dated Dutch lab reports
 ```
 
 The repository contains source rather than bundled Arduino/ESP-IDF binaries. Compilation regenerates the firmware. The final C3 application used in the hardware test is identified by SHA256 in [release evidence](evidence/final-c3-status.json).

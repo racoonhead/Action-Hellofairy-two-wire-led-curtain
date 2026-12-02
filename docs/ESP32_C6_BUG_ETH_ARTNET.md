@@ -6,9 +6,14 @@ Zachovává původní časování sběrnice V13 (40 MHz RMT, plynulé proudění
 
 ---
 
-## 1. Schéma zapojení
+## 1. Schéma zapojení (KiCad 10)
 
-![Schéma zapojení ESP32-C6-BUG + ESP32-BUG-ETH Art-Net noda](esp32c6_bug_eth_artnet_schematic.svg)
+Schéma bylo vytvořeno v **KiCad 10** (pouze schéma bez PCB) a prošlo kontrolou ERC s výsledkem **0 chyb, 0 varování**:
+- KiCad projekt a schéma: [`hardware/kicad/esp32c6_bug_eth_artnet.kicad_sch`](../hardware/kicad/esp32c6_bug_eth_artnet.kicad_sch) ([projekt](../hardware/kicad/esp32c6_bug_eth_artnet.kicad_pro))
+- Tiskové PDF schéma: [`docs/esp32c6_bug_eth_artnet_schematic.pdf`](esp32c6_bug_eth_artnet_schematic.pdf)
+- Exportované SVG z KiCadu: [`docs/esp32c6_bug_eth_artnet_schematic.svg`](esp32c6_bug_eth_artnet_schematic.svg)
+
+![Schéma zapojení ESP32-C6-BUG + ESP32-BUG-ETH Art-Net noda (KiCad 10)](esp32c6_bug_eth_artnet_schematic.svg)
 
 ```text
 Prokyber ESP32-C6-BUG + ESP32-BUG-ETH              Samostatný zdroj 5 V (min. 3–5 A)
@@ -80,14 +85,74 @@ Lišty na `ESP32-C6-BUG` (`H1`, `H2`) a protikusy na shieldu `ESP32-BUG-ETH` (`U
 
 ---
 
-## 3. Doporučené součástky pro spínací stupeň
+## 2A. Seznam použitelných pinů (přehled volných vs. obsazených GPIO)
 
-- **N-MOSFET (logic-level, plně sepne při 3,3 V na Gate):**
-  - THT pro nepájivé pole / univerzální desku: např. `IRLZ44N`, `IRLZ34N`, `IRL540N` (pozor: klasický `IRF540` potřebuje vyšší Vgs a při 3,3 V nemusí spínat čistě).
-  - SMD: `AO3400A`, `IRLML2502` (přesně `AO3400A` je i v BOM samotného Prokyber C6-BUG).
-- **Rezistor do série s Gate:** `220 Ω` (1/4 W) mezi `GPIO18` a Gate.
-- **Pull-down rezistor:** `10 kΩ` mezi Gate a `GND` (drží MOSFET vypnutý během resetu a před inicializací RMT).
-- **Napájecí zdroj závěsu:** stabilní `5 V DC / 3 A – 5 A`.
+### Plně volné a čisté GPIO (doporučeno pro RMT a další periferie)
+| GPIO | Pin `H2` (C6) / `U2` (ETH) | Elektrický stav na deskách | Doporučené použití |
+|---|---|---|---|
+| **`GPIO18`** | **`H2-7` / `U2-6`** | Čisté GPIO bez pull-upu a kondenzátoru | **Výstup RMT pro MOSFET Gate (výchozí ve firmwaru)** |
+| **`GPIO14`** | `H2-3` / `U2-10` | Čisté GPIO | Volné (náhradní RMT / vstup / relé) |
+| **`GPIO19`** | `H2-8` / `U2-5` | Čisté GPIO | Volné (náhradní RMT / PWM / GPIO) |
+| **`GPIO22`** | `H2-11` / `U2-2` | Čisté GPIO | Volné (GPIO / SPI / vstup) |
+| **`GPIO23`** | `H2-12` / `U2-1` | Čisté GPIO | Volné (GPIO / vstup) |
+
+### Použitelné s omezením
+| GPIO | Pin `H1`/`H2` | Omezení na desce | Poznámka |
+|---|---|---|---|
+| **`GPIO16` (`TX0`)** | `H2-5` / `U2-8` | Sériový UART0 TX | Použitelné, pokud nepotřebujete UART0 (USB konzole jede přes GPIO12/13) |
+| **`GPIO17` (`RX0`)** | `H2-6` / `U2-7` | Sériový UART0 RX | Použitelné jako vstup/výstup bez UART0 |
+| **`GPIO15`** | `H2-4` / `U2-9` | Strapping pin + `10 kΩ` pull-up na `+3,3 V` | Při resetu nesmí být stažen k zemi pro normální boot |
+| **`GPIO20` (`SCL`)** | `H2-9` / `U2-4` | Sběrnice I2C + `10 kΩ` pull-up na `+3.3V_per` (shield) | Pro I2C čidla/OLED (Qwiic `CN1`) nebo pomalé výstupy |
+| **`GPIO21` (`SDA`)** | `H2-10` / `U2-3` | Sběrnice I2C + `10 kΩ` pull-up na `+3.3V_per` (shield) | Pro I2C čidla/OLED (Qwiic `CN1`) |
+| **`GPIO9`** | `H1-12` / `U3-1` | Tlačítko `BOOT` + `10 kΩ` pull-up + strapping pin | Jen jako tlačítko / vstup po startu (LOW při resetu = bootloader) |
+
+### Obsazené nebo nevhodné piny (NEPOUŽÍVAT pro externí zátěž)
+| GPIO | Důvod obsazení / blokace |
+|---|---|
+| **`GPIO2, GPIO4, GPIO5, GPIO6, GPIO7`** | Rezervováno pro Ethernet W5500 (`MISO`, `INT`, `CS`, `SCK`, `MOSI`) |
+| **`GPIO3`** | Připojeno na dělič baterie `1 MΩ / 1 MΩ` + `100 nF` kondenzátor (`C18`) — zpomaluje hrany a měří napětí |
+| **`GPIO8`** | Interní bílá LED1 (`4,7 kΩ` na `+3,3 V`) + `10 kΩ` strapping pull-up (používá firmware jako stavovou LED) |
+| **`GPIO12, GPIO13`** | Nativní USB-C `D−` / `D+` (`22 Ω` sériové odpory) |
+| **`GPIO0, GPIO1`** | Interní `32,768 kHz` RTC krystal (není vyvedeno na lišty) |
+
+---
+
+## 3. Seznam použitelných MOSFETů a součástek spínacího stupně
+
+Protože ESP32-C6 má logiku **3,3 V** a protokol závěsu používá krátké pulzy kolem **2,3–5,5 µs** (hrany v řádu stovek kHz) při proudu až **3–5 A**, musí být tranzistor **N-MOSFET typu Logic-Level** s nízkým prahovým napětím $V_{GS(th)}$ (ideálně $\le 1{,}5 - 2{,}0\text{ V}$), nízkým $R_{DS(on)}$ při $V_{GS} = 3{,}3\text{ V}$ a nízkou kapacitou hradla $Q_g$.
+
+### Doporučené THT N-MOSFETy (TO-220 — snadné pájení a nepájivé pole)
+*Pinout všech uvedených TO-220 typů při pohledu zepředu zleva doprava: **1 = Gate, 2 = Drain (kovové záda), 3 = Source**.*
+
+| Typ | Pouzdro | $V_{DS}$ / $I_D$ | $R_{DS(on)}$ (@ 4–5 V) | $V_{GS(th)}$ | Poznámka |
+|---|---|---|---|---|---|
+| **`IRLZ44N`** | TO-220 | 55 V / 47 A | ~22–25 mΩ | 1,0–2,0 V | **Doporučená klasika (ve schématu)**, velmi dostupný |
+| **`IRLZ34N`** | TO-220 | 55 V / 30 A | ~35 mΩ | 1,0–2,0 V | Menší vstupní kapacita než IRLZ44N, rychlé hrany |
+| **`IRL540N`** | TO-220 | 100 V / 36 A | ~44 mΩ | 1,0–2,0 V | Plně spíná na 3,3 V (pozor: neplést s `IRF540N`!) |
+| **`IRL3705N`** | TO-220 | 55 V / 89 A | ~10 mΩ | 1,0–2,0 V | Extrémně malý úbytek napětí, vyšší $Q_g$ (~98 nC) |
+| **`FQP30N06L`** | TO-220 | 60 V / 32 A | ~35 mΩ | 1,0–2,5 V | Logic-level alternativa (označení **`L`** na konci) |
+| **`STP36NF06L`** | TO-220 | 60 V / 30 A | ~35–45 mΩ | 1,0–2,5 V | STMicro logic-level alternativa |
+
+### Doporučené SMD N-MOSFETy (kompaktní, velmi rychlé spínání)
+| Typ | Pouzdro | $V_{DS}$ / $I_D$ | $R_{DS(on)}$ (@ 2,5 V) | $V_{GS(th)}$ | Poznámka |
+|---|---|---|---|---|---|
+| **`AO3400A`** | SOT-23 | 30 V / 5,7 A | ~28–33 mΩ | 0,65–1,45 V | **Špičková volba pro rychlé RMT hrany** ($Q_g \approx 6\text{ nC}$); je i v BOM C6-BUG |
+| **`IRLML2502`** | SOT-23 | 20 V / 4,2 A | ~45 mΩ | 0,6–1,2 V | Výborně spíná už od 2,5 V |
+| **`SI2302DS` / `DMG2302U`** | SOT-23 | 20 V / 2,8–3,6 A | ~55–85 mΩ | 0,45–1,2 V | Vhodné do cca 2,5–3 A trvale |
+| **`AOD4184A`** | TO-252 (DPAK) | 40 V / 50 A | ~9 mΩ (@ 4,5 V) | 1,2–2,5 V | Velká proudová rezerva s chlazením na ploše PCB |
+| **`IRLR2905` / `IRLR3705Z`** | TO-252 (DPAK) | 55 V / 42 A | ~27 mΩ (@ 4,5 V) | 1,0–2,0 V | SMD obdoba řady IRLZ |
+
+### Nevhodné MOSFETy — **NEPOUŽÍVAT** s 3,3 V výstupem ESP32-C6
+| Typ | Proč nefunguje spolehlivě |
+|---|---|
+| **`IRFZ44N`, `IRF540N`, `IRF520`, `IRF3205`** | Standardní (ne-logic-level) MOSFETy vyžadují $V_{GS} = 8 - 10\text{ V}$. Při 3,3 V jsou jen částečně pootevřené, hřejí se a deformují rychlé 2,3 µs pulzy. |
+| **`2N7000`, `BS170`** | Malosignálové tranzistory (max ~200–500 mA, $R_{DS(on)} \approx 1 - 5\,\Omega$). Při proudu LED závěsu se přehřejí a shoří nebo způsobí obří úbytek napětí. |
+
+### Ostatní součástky schématu
+- **Rezistor `R1` do série s Gate:** `220 Ω` (1/4 W) mezi `GPIO18` a Gate (tlumí proudové špičky do kapacity hradla a chrání GPIO).
+- **Pull-down rezistor `R2`:** `10 kΩ` mezi Gate a `GND` (drží MOSFET spolehlivě vypnutý během resetu a před inicializací RMT).
+- **Filtrační kondenzátory na 5 V větvi závěsu:** `C1 = 470 µF / 16 V` (elektrolytický) + `C2 = 100 nF` (keramický) co nejblíže svorkovnici `J2` závěsu (potlačují krátké poklesy napětí při spínání).
+- **Napájecí zdroj závěsu (`J1`):** stabilní `5 V DC / 3 A – 5 A`.
 
 ---
 
