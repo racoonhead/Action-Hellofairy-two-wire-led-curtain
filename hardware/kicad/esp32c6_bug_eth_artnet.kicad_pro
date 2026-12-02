@@ -1,0 +1,16 @@
+{
+  "meta": {
+    "filename": "esp32c6_bug_eth_artnet.kicad_pro",
+    "version": 1
+  },
+  "schematic": {
+    "legacy_lib_dir": "",
+    "legacy_lib_list": []
+  },
+  "sheets": [
+    [
+      "bbb18c48-1602-517a-9b48-7d7483e6ab48",
+      "Root"
+    ]
+  ]
+}

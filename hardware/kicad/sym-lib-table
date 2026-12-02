@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "Prokyber")(type "KiCad")(uri "${KIPRJMOD}/Prokyber.kicad_sym")(options "")(descr "Prokyber ESP32-C6-BUG + ETH"))
+)
