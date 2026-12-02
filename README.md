@@ -59,6 +59,18 @@ A wired **Art-Net 4** Ethernet node port for the **Prokyber ESP32-C6-BUG** stack
 - **Do NOT use:** `IRFZ44N`, `IRF540N`, `IRF520` (require 8–10 V gate drive) or `2N7000`, `BS170` (too low current / high `Rds(on)`).
 - **Power warning:** The shield's PoE module (`DP1435-5V`) is rated **5 V / 1 A max** and cannot power the 400-LED curtain. Power the curtain from a dedicated stable **5 V / 3–5 A** PSU (with `470 µF + 100 nF` decoupling near the curtain terminal) sharing **only `GND`** with the ESP32-C6-BUG + ETH stack.
 
+### Capacity: LEDs per output & maximum outputs per ESP
+
+- **Per output:** **400 independently addressable RGB pixels** (one 20 × 20 curtain = 1,200 DMX channels = 3 Art-Net universes, ~100 ms / ~10 FPS). Because all pixels share two parallel wires (`L+` / `L1−`) with factory-programmed addresses `0..399`, curtains cannot be daisy-chained like WS2812B. Multiple curtains on one MOSFET act as **mirrored clones** (size the MOSFET and 5 V PSU for the combined current).
+- **Maximum independent outputs per chip** (each independent curtain requires 1 RMT TX channel + 1 N-MOSFET stage + 3 Art-Net universes):
+
+| Chip / board | HW RMT TX channels | Max independent curtains (400 LEDs each) | Notes |
+|---|---:|---:|---|
+| **ESP32-C6** (Prokyber C6-BUG) | 2 (48 symbols each) | **1** (current) / **max 2** (800 LEDs, 6 uni) | Single-core, no RMT DMA; current firmware claims both blocks (96 symbols); 2 outputs require 48 sym/ch + on-the-fly encoding |
+| **ESP32-C3** | 2 (48 symbols each) | **1** (current) / **max 2** (800 LEDs, 6 uni) | Single-core, no RMT DMA |
+| **ESP32-S3** | 4 (48 symbols each) | **up to 4** (1,600 LEDs, 12 uni) | Dual-core, 1 DMA channel |
+| **Classic ESP32** (e.g., WT32-ETH01, Olimex ESP32-POE) | 8 (64 symbols each) | **4** (at 128 sym) / **up to 8** (3,200 LEDs, 24 uni) | Dual-core, highest RMT TX channel count |
+
 ### Compile & upload (ESP32-C6)
 
 ```sh
